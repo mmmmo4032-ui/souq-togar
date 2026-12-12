@@ -7,6 +7,8 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
     :root {
@@ -65,7 +67,7 @@
             <h1 id="app-title" class="font-black text-base text-slate-900 tracking-tight leading-tight">سوق التجار برو</h1>
             <span id="app-badge-text" class="text-[10px] font-extrabold bg-gradient-to-l from-amber-500 to-yellow-500 text-slate-950 px-2 py-0.5 rounded-full shadow-xs">نسخة مدفوعة</span>
           </div>
-          <p id="header-subtitle" class="text-[11px] font-semibold text-slate-500 mt-0.5">عمولة المنصة: <span id="header-comm-rate" class="font-extrabold text-emerald-600">10%</span> • بوابة VIP</p>
+          <p id="header-subtitle" class="text-[11px] font-semibold text-slate-500 mt-0.5">عمولة المنصة: <span id="header-comm-rate" class="font-extrabold text-emerald-600">10%</span> • <span id="cloud-status" class="text-emerald-600 font-bold">مزامنة سحابية 🟢</span></p>
         </div>
       </div>
 
@@ -503,9 +505,80 @@
     let state = loadState();
     let adminChart = null;
 
-    function saveState() {
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAZswUqaOR7mO9HXGVl2gBg8u5x4qZg_98",
+      authDomain: "souqtogar.firebaseapp.com",
+      projectId: "souqtogar",
+      storageBucket: "souqtogar.firebasestorage.app",
+      messagingSenderId: "1060219520264",
+      appId: "1:1060219520264:web:7037b661410acd530218bd",
+      measurementId: "G-K7HRD1L3PS"
+    };
+
+    let cloudDocRef = null;
+    try {
+      if (window.firebase && !firebase.apps.length) {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        const db = firebase.firestore();
+        cloudDocRef = db.collection('marketplace').doc('main_store');
+      }
+    } catch (e) {}
+
+    function getSharedPayload() {
+      return {
+        appName: state.appName,
+        badgeText: state.badgeText,
+        currency: state.currency,
+        categories: state.categories,
+        adminPassword: state.adminPassword,
+        commissionRate: state.commissionRate,
+        merchants: state.merchants,
+        products: state.products,
+        orders: state.orders,
+        updatedAt: Date.now()
+      };
+    }
+
+    function saveState(syncToCloud = true) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (syncToCloud && cloudDocRef) {
+        try {
+          cloudDocRef.set(getSharedPayload(), { merge: true }).catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    function startCloudSync() {
+      const statusEl = document.getElementById('cloud-status');
+      if (!cloudDocRef) {
+        if (statusEl) statusEl.textContent = 'وضع محلي';
+        return;
+      }
+      try {
+        cloudDocRef.onSnapshot((doc) => {
+          if (doc.exists) {
+            const data = doc.data();
+            state.appName = data.appName || state.appName;
+            state.badgeText = data.badgeText || state.badgeText;
+            state.currency = data.currency || state.currency;
+            state.categories = Array.isArray(data.categories) ? data.categories : state.categories;
+            state.adminPassword = data.adminPassword || state.adminPassword;
+            state.commissionRate = typeof data.commissionRate === 'number' ? data.commissionRate : state.commissionRate;
+            state.merchants = Array.isArray(data.merchants) ? data.merchants : state.merchants;
+            state.products = Array.isArray(data.products) ? data.products : state.products;
+            state.orders = Array.isArray(data.orders) ? data.orders : state.orders;
+            saveState(false);
+            render();
+            if (statusEl) statusEl.textContent = 'متصل بالسحابة 🟢';
+          } else {
+            cloudDocRef.set(getSharedPayload()).catch(() => {});
+            if (statusEl) statusEl.textContent = 'متصل بالسحابة 🟢';
+          }
+        }, () => {
+          if (statusEl) statusEl.textContent = 'وضع محلي';
+        });
       } catch (e) {}
     }
 
@@ -560,7 +633,7 @@
       } else if (window.location.hash === '#/merchant-login' || window.location.hash === '#/admin-login') {
         history.replaceState(null, '', window.location.pathname + window.location.search);
       }
-      saveState();
+      saveState(false);
       render();
     }
 
@@ -1120,6 +1193,7 @@
 
     checkHashRoute();
     render();
+    startCloudSync();
   </script>
 </body>
 </html>
