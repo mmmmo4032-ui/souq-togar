@@ -395,12 +395,33 @@
                 <input id="setting-admin-pass" type="text" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">رقم استلام الأرباح (فودافون كاش / إنستاباي)</label>
+                <input id="setting-wallet-number" type="text" required placeholder="010xxxxxxxx" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">طريقة التحويل</label>
+                <input id="setting-wallet-type" type="text" required placeholder="فودافون كاش / إنستاباي" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">تصنيفات المتجر (افصل بينها بفاصلة)</label>
               <input id="setting-categories" type="text" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <button type="submit" class="w-full py-3 rounded-xl vip-card-bg text-amber-300 font-extrabold text-sm transition shadow-sm border border-amber-400/20">حفظ وتطبيق التغييرات فوراً</button>
           </form>
+        </div>
+
+        <!-- Live Orders Log -->
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="receipt" class="w-4 h-4 text-emerald-600"></i>
+            سجل الطلبات وبيانات المشترين
+          </h3>
+          <div id="admin-orders-list" class="space-y-2.5 max-h-72 overflow-y-auto">
+            <!-- Rendered by JS -->
+          </div>
         </div>
 
         <!-- Merchants & Commission Summary -->
@@ -427,15 +448,32 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div id="cart-items-list" class="flex-1 overflow-y-auto py-3 space-y-2.5">
-        <!-- Cart items -->
-      </div>
-      <div class="pt-3 border-t border-slate-200 space-y-3">
-        <div class="flex items-center justify-between text-sm">
-          <span class="font-bold text-slate-600">الإجمالي:</span>
-          <span id="cart-total" class="font-black text-lg text-slate-900">0 ج.م</span>
+      <div class="flex-1 overflow-y-auto py-3 space-y-3">
+        <div id="cart-items-list" class="space-y-2.5">
+          <!-- Cart items -->
         </div>
-        <button id="checkout-btn" type="button" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition shadow-md">إتمام الشراء (تجربة)</button>
+        <form id="checkout-form" class="space-y-2.5 pt-2 border-t border-slate-100">
+          <p class="text-xs font-black text-slate-800">بيانات التوصيل والدفع</p>
+          <input id="buyer-name" type="text" required placeholder="اسمك الكامل" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="buyer-phone" type="tel" required placeholder="رقم الموبايل للتواصل" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="buyer-address" type="text" required placeholder="العنوان بالتفصيل (المحافظة / المنطقة)" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <select id="payment-method" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-bold">
+            <option value="wallet">تحويل فودافون كاش / إنستاباي</option>
+            <option value="cod">الدفع عند الاستلام</option>
+          </select>
+          <div id="wallet-payment-box" class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-xs space-y-1.5">
+            <p class="font-bold text-emerald-900">حوّل المبلغ إلى (<span id="checkout-wallet-type">فودافون كاش</span>):</p>
+            <p id="checkout-wallet-number" class="font-mono font-black text-sm text-emerald-700" dir="ltr">01000000000</p>
+            <input id="transfer-ref" type="text" placeholder="رقم الموبايل المحوّل منه أو رقم العملية (اختياري)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-emerald-200 rounded-lg" />
+          </div>
+          <div class="pt-2 border-t border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-bold text-slate-600">الإجمالي:</span>
+              <span id="cart-total" class="font-black text-lg text-slate-900">0 ج.م</span>
+            </div>
+            <button id="checkout-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition shadow-md">تأكيد وإرسال الطلب</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -466,6 +504,8 @@
       appName: 'سوق التجار برو',
       badgeText: 'نسخة مدفوعة',
       currency: 'ج.م',
+      walletNumber: '01000000000',
+      walletType: 'فودافون كاش / إنستاباي',
       categories: ['إلكترونيات', 'ملابس', 'أجهزة منزلية', 'إكسسوارات'],
       adminPassword: 'admin123',
       isAdminLoggedIn: false,
@@ -529,6 +569,8 @@
         appName: state.appName,
         badgeText: state.badgeText,
         currency: state.currency,
+        walletNumber: state.walletNumber,
+        walletType: state.walletType,
         categories: state.categories,
         adminPassword: state.adminPassword,
         commissionRate: state.commissionRate,
@@ -563,6 +605,8 @@
             state.appName = data.appName || state.appName;
             state.badgeText = data.badgeText || state.badgeText;
             state.currency = data.currency || state.currency;
+            state.walletNumber = data.walletNumber || state.walletNumber;
+            state.walletType = data.walletType || state.walletType;
             state.categories = Array.isArray(data.categories) ? data.categories : state.categories;
             state.adminPassword = data.adminPassword || state.adminPassword;
             state.commissionRate = typeof data.commissionRate === 'number' ? data.commissionRate : state.commissionRate;
@@ -878,6 +922,8 @@
       document.getElementById('setting-app-name').value = state.appName;
       document.getElementById('setting-badge-text').value = state.badgeText;
       document.getElementById('setting-currency').value = state.currency;
+      document.getElementById('setting-wallet-number').value = state.walletNumber || '';
+      document.getElementById('setting-wallet-type').value = state.walletType || '';
       document.getElementById('setting-admin-pass').value = state.adminPassword;
       document.getElementById('setting-categories').value = (state.categories || []).join(', ');
 
@@ -933,6 +979,25 @@
         `;
       }).join('');
 
+      const ordersListEl = document.getElementById('admin-orders-list');
+      if (ordersListEl) {
+        if (state.orders.length === 0) {
+          ordersListEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">لا توجد طلبات مسجلة بعد.</p>`;
+        } else {
+          ordersListEl.innerHTML = state.orders.slice().reverse().map(o => `
+            <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/70 text-xs space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-black text-slate-900">${o.productName}</span>
+                <span class="font-extrabold text-emerald-700">عمولتك: ${fmtMoney(o.commissionAmount)}</span>
+              </div>
+              <p class="text-slate-600">التاجر: ${getMerchantName(o.merchantId)} • السعر: ${fmtMoney(o.price)}</p>
+              ${o.buyerName ? `<p class="text-slate-700 font-semibold">المشتري: ${o.buyerName} (${o.buyerPhone || ''}) - ${o.buyerAddress || ''}</p>` : ''}
+              ${o.paymentMethod ? `<p class="text-slate-500">الدفع: ${o.paymentMethod === 'wallet' ? 'تحويل محفظة' + (o.transferRef ? ' (' + o.transferRef + ')' : '') : 'عند الاستلام'}</p>` : ''}
+            </div>
+          `).join('');
+        }
+      }
+
       if (state.activeTab === 'admin') {
         renderAdminChart();
       }
@@ -965,6 +1030,8 @@
         `;
       }).join('');
       document.getElementById('cart-total').textContent = fmtMoney(total);
+      document.getElementById('checkout-wallet-number').textContent = state.walletNumber || '01000000000';
+      document.getElementById('checkout-wallet-type').textContent = state.walletType || 'فودافون كاش / إنستاباي';
     }
 
     // Event Listeners
@@ -1018,8 +1085,22 @@
       render();
     });
 
-    document.getElementById('checkout-btn').addEventListener('click', () => {
-      if (state.cart.length === 0) return;
+    document.getElementById('payment-method').addEventListener('change', (e) => {
+      document.getElementById('wallet-payment-box').classList.toggle('hidden', e.target.value !== 'wallet');
+    });
+
+    document.getElementById('checkout-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (state.cart.length === 0) {
+        showToast('السلة فارغة! أضف منتجاً أولاً');
+        return;
+      }
+      const buyerName = document.getElementById('buyer-name').value.trim();
+      const buyerPhone = document.getElementById('buyer-phone').value.trim();
+      const buyerAddress = document.getElementById('buyer-address').value.trim();
+      const paymentMethod = document.getElementById('payment-method').value;
+      const transferRef = document.getElementById('transfer-ref').value.trim();
+
       state.cart.forEach(item => {
         const p = state.products.find(x => x.id === item.productId);
         if (!p) return;
@@ -1035,15 +1116,22 @@
             commissionRate: state.commissionRate,
             commissionAmount: comm,
             merchantNet: p.price - comm,
+            buyerName,
+            buyerPhone,
+            buyerAddress,
+            paymentMethod,
+            transferRef,
             date: 'الآن'
           });
         }
       });
       state.cart = [];
+      e.target.reset();
+      document.getElementById('wallet-payment-box').classList.remove('hidden');
       saveState();
       document.getElementById('cart-modal').classList.add('hidden');
       render();
-      showToast('تم تنفيذ الطلب واحتساب عمولتك!');
+      showToast('تم إرسال طلبك بنجاح واحتساب العمولة!');
     });
 
     document.getElementById('merchant-login-form').addEventListener('submit', (e) => {
@@ -1163,6 +1251,8 @@
       state.appName = document.getElementById('setting-app-name').value.trim() || state.appName;
       state.badgeText = document.getElementById('setting-badge-text').value.trim() || state.badgeText;
       state.currency = document.getElementById('setting-currency').value.trim() || state.currency;
+      state.walletNumber = document.getElementById('setting-wallet-number').value.trim() || state.walletNumber;
+      state.walletType = document.getElementById('setting-wallet-type').value.trim() || state.walletType;
       state.adminPassword = document.getElementById('setting-admin-pass').value.trim() || state.adminPassword;
       const rawCats = document.getElementById('setting-categories').value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
       if (rawCats.length > 0) state.categories = rawCats;
