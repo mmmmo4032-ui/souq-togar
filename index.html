@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>سوق التجار برو | منصة النخبة VIP</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
+    :root {
+      --obsidian: #070b14;
+      --obsidian-soft: #0f172a;
+      --gold: #d4af37;
+      --emerald: #10b981;
+    }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .vip-card-bg {
+      background: linear-gradient(135deg, #070b14 0%, #111827 55%, #064e3b 100%);
+    }
+    .gold-gradient-text {
+      background: linear-gradient(90deg, #fde68a 0%, #f59e0b 50%, #fef08a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .card-lift {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.12);
+    }
+  </style>
+</head>
+<body class="pb-28 min-h-screen flex flex-col">
+
+  <!-- Luxury Glass Top Bar -->
+  <header class="sticky top-0 z-30 glass-bar border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="relative w-11 h-11 rounded-2xl vip-card-bg text-amber-300 flex items-center justify-center shadow-md border border-amber-400/30">
+          <i data-lucide="crown" class="w-5 h-5"></i>
+          <span class="absolute -bottom-0.5 -left-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="app-title" class="font-black text-base text-slate-900 tracking-tight leading-tight">سوق التجار برو</h1>
+            <span id="app-badge-text" class="text-[10px] font-extrabold bg-gradient-to-l from-amber-500 to-yellow-500 text-slate-950 px-2 py-0.5 rounded-full shadow-xs">نسخة مدفوعة</span>
+          </div>
+          <p id="header-subtitle" class="text-[11px] font-semibold text-slate-500 mt-0.5">عمولة المنصة: <span id="header-comm-rate" class="font-extrabold text-emerald-600">10%</span> • بوابة VIP</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="copy-merchant-link-btn" type="button" class="flex items-center gap-1.5 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-amber-300 px-3 py-2 rounded-xl shadow-xs transition border border-slate-700">
+          <i data-lucide="link" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">رابط التجار</span>
+        </button>
+        <button id="open-cart-btn" type="button" class="relative p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          <span id="cart-badge" class="hidden absolute -top-1.5 -left-1.5 bg-amber-400 text-slate-950 text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden glass-dark text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-2xl border border-amber-400/30 flex items-center gap-2.5">
+    <i data-lucide="sparkles" class="w-4 h-4 text-amber-400 shrink-0"></i>
+    <span id="toast-msg">تمت العملية بنجاح</span>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-4">
+
+    <!-- ==================== VIEW 1: STOREFRONT ==================== -->
+    <section id="view-store" class="space-y-4">
+      <!-- 7-Star VIP Hero Card -->
+      <div class="vip-card-bg rounded-3xl p-5 text-white shadow-xl border border-amber-400/20 relative overflow-hidden">
+        <div class="absolute -top-12 -left-12 w-40 h-40 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-12 -right-12 w-40 h-40 rounded-full bg-amber-500/15 blur-2xl pointer-events-none"></div>
+        <div class="relative z-10 flex items-center justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 px-2.5 py-1 rounded-full text-[10px] font-bold text-amber-300">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              <span>متجر النخبة المعتمد • 7 نجوم</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black leading-snug">
+              تسوق من <span class="gold-gradient-text">أفضل التجار المعتمدين</span>
+            </h2>
+            <p class="text-xs text-slate-300 max-w-md">منتجات مفحوصة ومعتمدة من إدارة التطبيق مباشرة مع حماية كاملة للمشتري والتاجر.</p>
+          </div>
+          <div class="hidden sm:flex flex-col items-end shrink-0 bg-white/10 border border-white/15 rounded-2xl px-3.5 py-2.5 text-left">
+            <span class="text-[10px] text-slate-300">تجار نشطون</span>
+            <span id="hero-merchants-count" class="text-xl font-black text-amber-300">2</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Category Filter -->
+      <div class="bg-white/95 p-3.5 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="store-search" type="text" placeholder="ابحث عن منتج فخم أو اسم التاجر..." class="w-full pr-10 pl-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+        </div>
+        <div id="store-categories" class="flex gap-2 overflow-x-auto hide-scrollbar pb-0.5">
+          <!-- Categories rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div id="store-products-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Products rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: MERCHANT PORTAL ==================== -->
+    <section id="view-merchant" class="hidden space-y-4">
+      <!-- Merchant Login Box -->
+      <div id="merchant-login-box" class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100">بوابة الشركاء والتجار</span>
+            <h2 class="text-lg font-black text-slate-900 mt-1">دخول التجار</h2>
+            <p class="text-xs text-slate-500">انشر منتجاتك وتابع مبيعاتك وصافي أرباحك لحظياً</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white flex items-center justify-center shadow-md">
+            <i data-lucide="briefcase" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-white p-3.5 rounded-2xl flex items-center justify-between gap-2 border border-slate-800">
+          <div class="overflow-hidden">
+            <p class="text-[10px] font-bold text-amber-300">رابط الدخول المباشر للتجار (شارك الرابط):</p>
+            <p id="merchant-direct-url" class="text-xs font-mono text-slate-200 truncate mt-0.5" dir="ltr">#/merchant-login</p>
+          </div>
+          <button id="copy-direct-link-btn" type="button" class="shrink-0 text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-2 rounded-xl transition">نسخ الرابط</button>
+        </div>
+
+        <form id="merchant-login-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">اسم التاجر / المتجر</label>
+            <input id="login-merchant-name" type="text" required placeholder="مثال: متجر النور للإلكترونيات" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الموبايل أو كود التاجر</label>
+            <input id="login-merchant-phone" type="text" required placeholder="010xxxxxxxx" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-indigo-600 to-violet-600 hover:opacity-95 text-white font-extrabold text-sm transition shadow-md">دخول إلى لوحة التاجر</button>
+        </form>
+
+        <div class="pt-3 border-t border-slate-100">
+          <p class="text-[11px] font-bold text-slate-500 mb-2">أو اختر حساب تاجر جاهز للتجربة السريعة:</p>
+          <div id="quick-merchant-list" class="flex flex-wrap gap-2">
+            <!-- Quick merchant buttons -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Merchant Dashboard -->
+      <div id="merchant-dashboard-box" class="hidden space-y-4">
+        <div class="bg-gradient-to-l from-indigo-900 via-indigo-800 to-slate-900 text-white p-5 rounded-3xl shadow-lg border border-indigo-500/30 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold bg-white/15 text-amber-300 px-2 py-0.5 rounded-full">شريك معتمد VIP</span>
+            <h2 id="active-merchant-title" class="text-lg font-black mt-1">اسم المتجر</h2>
+          </div>
+          <button id="merchant-logout-btn" type="button" class="text-xs font-bold bg-white/15 hover:bg-white/25 px-3 py-2 rounded-xl transition">تبديل التاجر</button>
+        </div>
+
+        <!-- Merchant Stats -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 text-center shadow-xs">
+            <p class="text-[11px] text-slate-500 font-bold">منتجاتي</p>
+            <p id="m-stat-count" class="text-xl font-black text-slate-900 mt-0.5">0</p>
+          </div>
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 text-center shadow-xs">
+            <p class="text-[11px] text-slate-500 font-bold">إجمالي المبيعات</p>
+            <p id="m-stat-gross" class="text-base font-black text-slate-900 mt-1">0 ج.م</p>
+          </div>
+          <div class="bg-white p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/40 text-center shadow-xs">
+            <p class="text-[11px] text-emerald-700 font-bold">صافي ربحي</p>
+            <p id="m-stat-net" class="text-base font-black text-emerald-700 mt-1">0 ج.م</p>
+          </div>
+        </div>
+
+        <!-- Add Product Form -->
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-600"></i>
+            نشر منتج جديد
+          </h3>
+          <form id="add-product-form" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم المنتج</label>
+                <input id="prod-name" type="text" required placeholder="مثال: ساعة ذكية رياضية" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">التصنيف</label>
+                <select id="prod-cat" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">السعر</label>
+                <input id="prod-price" type="number" min="1" required placeholder="500" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">الكمية المتاحة</label>
+                <input id="prod-stock" type="number" min="1" value="10" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-xs font-bold text-slate-700 mb-1">أيقونة المنتج</label>
+                <select id="prod-emoji" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                  <option value="📱">📱 موبايل / إلكترونيات</option>
+                  <option value="⌚">⌚ ساعة فاخرة</option>
+                  <option value="🎧">🎧 سماعة برو</option>
+                  <option value="👕">👕 ملابس</option>
+                  <option value="👟">👟 حذاء</option>
+                  <option value="🏠">🏠 أجهزة منزلية</option>
+                  <option value="🎒">🎒 شنطة / إكسسوار</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Live Commission Preview -->
+            <div class="bg-slate-900 text-white p-3.5 rounded-2xl text-xs flex flex-wrap items-center justify-between gap-2">
+              <span class="text-slate-300">عمولة المنصة (<span class="comm-pct-label font-bold text-amber-300">10%</span>): <strong id="preview-comm" class="text-rose-400">0 ج.م</strong></span>
+              <span class="text-slate-300">صافي ربحك: <strong id="preview-net" class="text-emerald-400 font-extrabold">0 ج.م</strong></span>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm transition shadow-sm">إرسال المنتج للمراجعة والنشر</button>
+          </form>
+        </div>
+
+        <!-- Merchant Products List -->
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="font-black text-sm text-slate-900">منتجاتي المنشورة</h3>
+          <div id="merchant-products-list" class="space-y-2.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ADMIN / OWNER DASHBOARD ==================== -->
+    <section id="view-admin" class="hidden space-y-4">
+      <!-- Admin Login Box -->
+      <div id="admin-login-box" class="bg-white p-5 rounded-3xl border border-slate-200 shadow-md space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-200">منطقة المالك المحمية</span>
+            <h2 class="text-lg font-black text-slate-900 mt-1">دخول المالك والأدمن</h2>
+            <p class="text-xs text-slate-500">لوحة قيادة 7 نجوم للتحكم الكامل في التطبيق والأرباح</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl vip-card-bg text-amber-300 flex items-center justify-center shadow-md border border-amber-400/30">
+            <i data-lucide="lock" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-white p-3.5 rounded-2xl flex items-center justify-between gap-2">
+          <div class="overflow-hidden">
+            <p class="text-[10px] font-bold text-amber-300">رابط دخول الأدمن الخاص بك:</p>
+            <p id="admin-direct-url" class="text-xs font-mono text-slate-200 truncate mt-0.5" dir="ltr">#/admin-login</p>
+          </div>
+          <button id="copy-admin-link-btn" type="button" class="shrink-0 text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-2 rounded-xl transition">نسخ الرابط</button>
+        </div>
+
+        <form id="admin-login-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">كلمة سر الأدمن</label>
+            <input id="admin-login-password" type="password" required placeholder="أدخل كلمة السر (الافتراضية: admin123)" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl vip-card-bg text-amber-300 font-extrabold text-sm transition shadow-md border border-amber-400/30">فتح لوحة تحكم المالك</button>
+        </form>
+      </div>
+
+      <!-- Admin Dashboard Content -->
+      <div id="admin-dashboard-box" class="hidden space-y-4">
+        <!-- Owner VIP Banner -->
+        <div class="vip-card-bg text-white p-5 rounded-3xl shadow-xl border border-amber-400/30 flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <span class="text-[10px] font-extrabold bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full border border-amber-400/30">صاحب التطبيق والأدمن VIP</span>
+            <h2 class="text-xl font-black mt-1.5">مركز القيادة والأرباح</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="reset-demo-btn" type="button" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl transition">إعادة ضبط التجربة</button>
+            <button id="admin-logout-btn" type="button" class="text-xs font-bold bg-rose-500/25 text-rose-200 hover:bg-rose-500/40 px-3 py-2 rounded-xl transition">قفل وخروج</button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-xs">
+            <p class="text-[11px] text-emerald-700 font-bold">أرباحك (العمولة)</p>
+            <p id="admin-kpi-comm" class="text-lg font-black text-emerald-600 mt-0.5">0 ج.م</p>
+          </div>
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-[11px] text-slate-500 font-bold">إجمالي المبيعات</p>
+            <p id="admin-kpi-sales" class="text-lg font-black text-slate-900 mt-0.5">0 ج.م</p>
+          </div>
+          <div class="bg-white p-3.5 rounded-2xl border border-amber-200 shadow-xs">
+            <p class="text-[11px] text-amber-700 font-bold">بانتظار الموافقة</p>
+            <p id="admin-kpi-pending" class="text-lg font-black text-amber-600 mt-0.5">0</p>
+          </div>
+          <div class="bg-white p-3.5 rounded-2xl border border-indigo-200 shadow-xs">
+            <p class="text-[11px] text-indigo-700 font-bold">عدد التجار</p>
+            <p id="admin-kpi-merchants" class="text-lg font-black text-indigo-600 mt-0.5">0</p>
+          </div>
+        </div>
+
+        <!-- Executive Revenue Chart -->
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-600"></i>
+              تحليل المبيعات والعمولات لكل تاجر
+            </h3>
+            <span class="text-[10px] font-bold text-slate-400">تحديث لحظي</span>
+          </div>
+          <div class="relative h-56 w-full">
+            <canvas id="admin-revenue-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Commission Settings -->
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="percent" class="w-4 h-4 text-emerald-600"></i>
+              تحديد نسبة العمولة الثابتة
+            </h3>
+            <span id="admin-comm-badge" class="text-sm font-black text-emerald-700 bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-200">10%</span>
+          </div>
+          <input id="commission-slider" type="range" min="1" max="35" value="10" class="w-full accent-emerald-600 cursor-pointer" />
+          <p class="text-xs text-slate-500">يتم خصم هذه النسبة تلقائياً من كل عملية بيع لصالحك كصاحب للتطبيق.</p>
+        </div>
+
+        <!-- Product Approvals -->
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-amber-600"></i>
+            مراجعة منتجات التجار
+          </h3>
+          <div id="admin-approvals-list" class="space-y-2.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- App Branding & Full Control Settings -->
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="sliders" class="w-4 h-4 text-slate-800"></i>
+            التحكم الكامل في هوية وإعدادات التطبيق
+          </h3>
+          <form id="app-settings-form" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم التطبيق</label>
+                <input id="setting-app-name" type="text" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">شارة التطبيق</label>
+                <input id="setting-badge-text" type="text" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">العملة</label>
+                <input id="setting-currency" type="text" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">كلمة سر الأدمن الجديدة</label>
+                <input id="setting-admin-pass" type="text" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">تصنيفات المتجر (افصل بينها بفاصلة)</label>
+              <input id="setting-categories" type="text" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl vip-card-bg text-amber-300 font-extrabold text-sm transition shadow-sm border border-amber-400/20">حفظ وتطبيق التغييرات فوراً</button>
+          </form>
+        </div>
+
+        <!-- Merchants & Commission Summary -->
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="users" class="w-4 h-4 text-indigo-600"></i>
+            ملخص التجار والعمولات
+          </h3>
+          <div id="admin-merchants-table" class="space-y-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Cart Modal -->
+  <div id="cart-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] flex flex-col shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <h3 class="font-black text-base text-slate-900">سلة المشتريات VIP</h3>
+        <button id="close-cart-btn" type="button" class="p-1.5 rounded-xl text-slate-500 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="cart-items-list" class="flex-1 overflow-y-auto py-3 space-y-2.5">
+        <!-- Cart items -->
+      </div>
+      <div class="pt-3 border-t border-slate-200 space-y-3">
+        <div class="flex items-center justify-between text-sm">
+          <span class="font-bold text-slate-600">الإجمالي:</span>
+          <span id="cart-total" class="font-black text-lg text-slate-900">0 ج.م</span>
+        </div>
+        <button id="checkout-btn" type="button" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition shadow-md">إتمام الشراء (تجربة)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Glassmorphic Bottom Navigation Bar -->
+  <nav class="fixed bottom-3 inset-x-4 z-40 max-w-2xl mx-auto">
+    <div class="glass-dark text-white rounded-2xl shadow-2xl border border-white/10 grid grid-cols-3 h-16 px-2">
+      <button data-tab="store" type="button" class="nav-tab flex flex-col items-center justify-center gap-1 rounded-xl text-amber-300 font-bold text-xs transition">
+        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+        <span>المتجر</span>
+      </button>
+      <button data-tab="merchant" type="button" class="nav-tab flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-semibold text-xs transition">
+        <i data-lucide="store" class="w-5 h-5"></i>
+        <span>دخول التجار</span>
+      </button>
+      <button data-tab="admin" type="button" class="nav-tab flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-semibold text-xs relative transition">
+        <i data-lucide="crown" class="w-5 h-5"></i>
+        <span>الأدمن (أنت)</span>
+        <span id="nav-pending-dot" class="hidden absolute top-2.5 right-1/3 w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'souq_togar_pro_v2';
+
+    const DEFAULT_STATE = {
+      appName: 'سوق التجار برو',
+      badgeText: 'نسخة مدفوعة',
+      currency: 'ج.م',
+      categories: ['إلكترونيات', 'ملابس', 'أجهزة منزلية', 'إكسسوارات'],
+      adminPassword: 'admin123',
+      isAdminLoggedIn: false,
+      commissionRate: 10,
+      activeTab: 'store',
+      selectedCategory: 'الكل',
+      searchQuery: '',
+      activeMerchantId: null,
+      cart: [],
+      merchants: [
+        { id: 'm1', name: 'متجر النور للإلكترونيات', phone: '01012345678' },
+        { id: 'm2', name: 'أزياء العصر الحديث', phone: '01198765432' }
+      ],
+      products: [
+        { id: 'p1', merchantId: 'm1', name: 'سماعة بلوتوث برو', category: 'إلكترونيات', price: 650, stock: 15, emoji: '🎧', status: 'approved' },
+        { id: 'p2', merchantId: 'm1', name: 'ساعة ذكية رياضية', category: 'إلكترونيات', price: 1200, stock: 8, emoji: '⌚', status: 'approved' },
+        { id: 'p3', merchantId: 'm2', name: 'جاكيت كاجوال شتوي', category: 'ملابس', price: 850, stock: 12, emoji: '👕', status: 'approved' },
+        { id: 'p4', merchantId: 'm2', name: 'حذاء رياضي مريح', category: 'ملابس', price: 700, stock: 10, emoji: '👟', status: 'pending' }
+      ],
+      orders: [
+        { id: 'o1', productId: 'p1', merchantId: 'm1', productName: 'سماعة بلوتوث برو', price: 650, commissionRate: 10, commissionAmount: 65, merchantNet: 585, date: 'اليوم' },
+        { id: 'o2', productId: 'p3', merchantId: 'm2', productName: 'جاكيت كاجوال شتوي', price: 850, commissionRate: 10, commissionAmount: 85, merchantNet: 765, date: 'اليوم' }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...DEFAULT_STATE, ...parsed };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    let state = loadState();
+    let adminChart = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    function copyTextWithFallback(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg);
+        }).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast(text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyMerchantLink() {
+      const base = window.location.href.split('#')[0];
+      copyTextWithFallback(base + '#/merchant-login', 'تم نسخ رابط دخول التجار!');
+    }
+
+    function copyAdminLink() {
+      const base = window.location.href.split('#')[0];
+      copyTextWithFallback(base + '#/admin-login', 'تم نسخ رابط دخول الأدمن!');
+    }
+
+    function setTab(tab) {
+      state.activeTab = tab;
+      if (tab === 'merchant') {
+        window.location.hash = '#/merchant-login';
+      } else if (tab === 'admin') {
+        window.location.hash = '#/admin-login';
+      } else if (window.location.hash === '#/merchant-login' || window.location.hash === '#/admin-login') {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      saveState();
+      render();
+    }
+
+    function getMerchantName(id) {
+      const m = state.merchants.find(x => x.id === id);
+      return m ? m.name : 'تاجر';
+    }
+
+    function fmtMoney(n) {
+      return Number(n || 0).toLocaleString('ar-EG') + ' ' + (state.currency || 'ج.م');
+    }
+
+    function render() {
+      document.title = state.appName + ' | منصة النخبة VIP';
+      document.getElementById('app-title').textContent = state.appName;
+      document.getElementById('app-badge-text').textContent = state.badgeText;
+      document.getElementById('header-comm-rate').textContent = state.commissionRate + '%';
+      document.querySelectorAll('.comm-pct-label').forEach(el => el.textContent = state.commissionRate + '%');
+      const heroMerchCount = document.getElementById('hero-merchants-count');
+      if (heroMerchCount) heroMerchCount.textContent = state.merchants.length;
+
+      ['store', 'merchant', 'admin'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', state.activeTab !== t);
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('text-amber-300', isActive);
+        btn.classList.toggle('bg-white/10', isActive);
+        btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+        btn.classList.toggle('font-semibold', !isActive);
+      });
+
+      const pendingCount = state.products.filter(p => p.status === 'pending').length;
+      document.getElementById('nav-pending-dot').classList.toggle('hidden', pendingCount === 0);
+
+      const cartQty = state.cart.reduce((s, item) => s + item.qty, 0);
+      const badge = document.getElementById('cart-badge');
+      badge.textContent = cartQty;
+      badge.classList.toggle('hidden', cartQty === 0);
+
+      renderStore();
+      renderMerchant();
+      renderAdmin();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderStore() {
+      const cats = ['الكل', ...(state.categories || [])];
+      const prodCatSelect = document.getElementById('prod-cat');
+      if (prodCatSelect) {
+        const curVal = prodCatSelect.value;
+        prodCatSelect.innerHTML = (state.categories || []).map(c => `<option value="${c}">${c}</option>`).join('');
+        if ((state.categories || []).includes(curVal)) prodCatSelect.value = curVal;
+      }
+
+      const catEl = document.getElementById('store-categories');
+      catEl.innerHTML = cats.map(c => {
+        const active = state.selectedCategory === c;
+        return `<button type="button" data-cat="${c}" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-slate-900 text-amber-300 shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${c}</button>`;
+      }).join('');
+
+      const q = state.searchQuery.trim().toLowerCase();
+      const approved = state.products.filter(p => {
+        if (p.status !== 'approved') return false;
+        if (state.selectedCategory !== 'الكل' && p.category !== state.selectedCategory) return false;
+        if (q && !p.name.toLowerCase().includes(q) && !getMerchantName(p.merchantId).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('store-products-grid');
+      if (approved.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-3xl border border-slate-200 text-center text-slate-500 text-sm">لا توجد منتجات مطابقة حالياً</div>`;
+        return;
+      }
+
+      grid.innerHTML = approved.map(p => `
+        <div class="card-lift bg-white p-4 rounded-3xl border border-slate-200/90 shadow-xs flex flex-col justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200/70 border border-slate-200 flex items-center justify-center text-3xl shrink-0 shadow-inner">${p.emoji}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-full">${p.category}</span>
+                <span class="text-[10px] font-bold text-amber-600 flex items-center gap-0.5">★ 4.9</span>
+              </div>
+              <h3 class="font-black text-sm text-slate-900 mt-1.5 truncate">${p.name}</h3>
+              <p class="text-[11px] text-slate-500 truncate flex items-center gap-1 mt-0.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+                ${getMerchantName(p.merchantId)}
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-2.5 border-t border-slate-100">
+            <div>
+              <span class="font-black text-base text-slate-900">${fmtMoney(p.price)}</span>
+              <p class="text-[10px] text-slate-400">متاح: ${p.stock}</p>
+            </div>
+            <button type="button" data-add-cart="${p.id}" ${p.stock <= 0 ? 'disabled' : ''} class="add-to-cart-btn px-4 py-2 rounded-xl text-xs font-extrabold transition ${p.stock > 0 ? 'bg-slate-900 hover:bg-emerald-700 text-amber-300 hover:text-white shadow-xs' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+              ${p.stock > 0 ? 'أضف للسلة' : 'نفذت الكمية'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderMerchant() {
+      const loginBox = document.getElementById('merchant-login-box');
+      const dashBox = document.getElementById('merchant-dashboard-box');
+      const directUrlEl = document.getElementById('merchant-direct-url');
+      if (directUrlEl) {
+        directUrlEl.textContent = (window.location.href.split('#')[0]) + '#/merchant-login';
+      }
+
+      if (!state.activeMerchantId) {
+        loginBox.classList.remove('hidden');
+        dashBox.classList.add('hidden');
+        const quickList = document.getElementById('quick-merchant-list');
+        quickList.innerHTML = state.merchants.map(m => `
+          <button type="button" data-quick-merchant="${m.id}" class="quick-merchant-btn text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3 py-1.5 rounded-xl border border-indigo-200 transition">${m.name}</button>
+        `).join('');
+        return;
+      }
+
+      loginBox.classList.add('hidden');
+      dashBox.classList.remove('hidden');
+
+      const merchant = state.merchants.find(m => m.id === state.activeMerchantId);
+      document.getElementById('active-merchant-title').textContent = merchant ? merchant.name : 'التاجر';
+
+      const myProducts = state.products.filter(p => p.merchantId === state.activeMerchantId);
+      const myOrders = state.orders.filter(o => o.merchantId === state.activeMerchantId);
+      const gross = myOrders.reduce((s, o) => s + o.price, 0);
+      const net = myOrders.reduce((s, o) => s + o.merchantNet, 0);
+
+      document.getElementById('m-stat-count').textContent = myProducts.length;
+      document.getElementById('m-stat-gross').textContent = fmtMoney(gross);
+      document.getElementById('m-stat-net').textContent = fmtMoney(net);
+
+      const listEl = document.getElementById('merchant-products-list');
+      if (myProducts.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">لم تقم بإضافة أي منتجات بعد.</p>`;
+      } else {
+        listEl.innerHTML = myProducts.map(p => {
+          const badgeMap = {
+            approved: '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">معتمد ومنشور</span>',
+            pending: '<span class="text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">بانتظار موافقة الأدمن</span>',
+            rejected: '<span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">مرفوض</span>'
+          };
+          const comm = Math.round(p.price * (state.commissionRate / 100));
+          const netPrice = p.price - comm;
+          return `
+            <div class="p-3 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-2xl">${p.emoji}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h4 class="font-bold text-sm text-slate-900 truncate">${p.name}</h4>
+                    ${badgeMap[p.status]}
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">السعر: ${fmtMoney(p.price)} • صافيك: <strong class="text-emerald-700">${fmtMoney(netPrice)}</strong></p>
+                </div>
+              </div>
+              <button type="button" data-del-prod="${p.id}" class="del-prod-btn text-xs text-rose-600 hover:bg-rose-50 p-2 rounded-xl" title="حذف">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+      updateCommissionPreview();
+    }
+
+    function updateCommissionPreview() {
+      const priceVal = Number(document.getElementById('prod-price').value) || 0;
+      const comm = Math.round(priceVal * (state.commissionRate / 100));
+      const net = Math.max(0, priceVal - comm);
+      document.getElementById('preview-comm').textContent = fmtMoney(comm);
+      document.getElementById('preview-net').textContent = fmtMoney(net);
+    }
+
+    function renderAdminChart() {
+      const canvas = document.getElementById('admin-revenue-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const labels = state.merchants.map(m => m.name);
+      const salesData = state.merchants.map(m =>
+        state.orders.filter(o => o.merchantId === m.id).reduce((s, o) => s + o.price, 0)
+      );
+      const commData = state.merchants.map(m =>
+        state.orders.filter(o => o.merchantId === m.id).reduce((s, o) => s + o.commissionAmount, 0)
+      );
+
+      if (adminChart) adminChart.destroy();
+      adminChart = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'إجمالي المبيعات',
+              data: salesData,
+              backgroundColor: 'rgba(15, 23, 42, 0.85)',
+              borderRadius: 8
+            },
+            {
+              label: 'عمولتك (الأرباح)',
+              data: commData,
+              backgroundColor: 'rgba(16, 185, 129, 0.9)',
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { family: 'Cairo', size: 11 } } }
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderAdmin() {
+      const adminLoginBox = document.getElementById('admin-login-box');
+      const adminDashBox = document.getElementById('admin-dashboard-box');
+      const adminUrlEl = document.getElementById('admin-direct-url');
+      if (adminUrlEl) {
+        adminUrlEl.textContent = (window.location.href.split('#')[0]) + '#/admin-login';
+      }
+      if (!state.isAdminLoggedIn) {
+        adminLoginBox.classList.remove('hidden');
+        adminDashBox.classList.add('hidden');
+        return;
+      }
+      adminLoginBox.classList.add('hidden');
+      adminDashBox.classList.remove('hidden');
+
+      document.getElementById('setting-app-name').value = state.appName;
+      document.getElementById('setting-badge-text').value = state.badgeText;
+      document.getElementById('setting-currency').value = state.currency;
+      document.getElementById('setting-admin-pass').value = state.adminPassword;
+      document.getElementById('setting-categories').value = (state.categories || []).join(', ');
+
+      const totalSales = state.orders.reduce((s, o) => s + o.price, 0);
+      const totalComm = state.orders.reduce((s, o) => s + o.commissionAmount, 0);
+      const pendingProds = state.products.filter(p => p.status === 'pending');
+
+      document.getElementById('admin-kpi-comm').textContent = fmtMoney(totalComm);
+      document.getElementById('admin-kpi-sales').textContent = fmtMoney(totalSales);
+      document.getElementById('admin-kpi-pending').textContent = pendingProds.length;
+      document.getElementById('admin-kpi-merchants').textContent = state.merchants.length;
+      document.getElementById('admin-comm-badge').textContent = state.commissionRate + '%';
+      document.getElementById('commission-slider').value = state.commissionRate;
+
+      const appList = document.getElementById('admin-approvals-list');
+      if (pendingProds.length === 0) {
+        appList.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">لا توجد منتجات بانتظار المراجعة حالياً.</p>`;
+      } else {
+        appList.innerHTML = pendingProds.map(p => `
+          <div class="p-3 rounded-2xl border border-amber-200 bg-amber-50/40 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">${p.emoji}</span>
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">${p.name}</h4>
+                <p class="text-xs text-slate-600">${getMerchantName(p.merchantId)} • ${fmtMoney(p.price)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-approve="${p.id}" class="approve-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">موافقة</button>
+              <button type="button" data-reject="${p.id}" class="reject-btn px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">رفض</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const mTable = document.getElementById('admin-merchants-table');
+      mTable.innerHTML = state.merchants.map(m => {
+        const mOrders = state.orders.filter(o => o.merchantId === m.id);
+        const mSales = mOrders.reduce((s, o) => s + o.price, 0);
+        const mComm = mOrders.reduce((s, o) => s + o.commissionAmount, 0);
+        const mNet = mOrders.reduce((s, o) => s + o.merchantNet, 0);
+        return `
+          <div class="p-3 rounded-2xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <p class="font-bold text-slate-900 text-sm">${m.name}</p>
+              <p class="text-slate-500">مبيعات: ${fmtMoney(mSales)}</p>
+            </div>
+            <div class="text-left">
+              <p class="font-bold text-emerald-700">عمولتك: ${fmtMoney(mComm)}</p>
+              <p class="text-slate-500">صافي التاجر: ${fmtMoney(mNet)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (state.activeTab === 'admin') {
+        renderAdminChart();
+      }
+    }
+
+    function renderCartModal() {
+      const list = document.getElementById('cart-items-list');
+      if (state.cart.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">السلة فارغة حالياً</p>`;
+        document.getElementById('cart-total').textContent = fmtMoney(0);
+        return;
+      }
+      let total = 0;
+      list.innerHTML = state.cart.map(item => {
+        const p = state.products.find(x => x.id === item.productId);
+        if (!p) return '';
+        const line = p.price * item.qty;
+        total += line;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">${p.emoji}</span>
+              <div>
+                <p class="font-bold text-sm text-slate-900">${p.name}</p>
+                <p class="text-xs text-slate-500">${fmtMoney(p.price)} × ${item.qty}</p>
+              </div>
+            </div>
+            <button type="button" data-remove-cart="${p.id}" class="remove-cart-btn text-xs text-rose-600 font-bold px-2 py-1 hover:bg-rose-50 rounded-lg">حذف</button>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('cart-total').textContent = fmtMoney(total);
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => setTab(btn.dataset.tab));
+    });
+
+    document.getElementById('copy-merchant-link-btn').addEventListener('click', copyMerchantLink);
+    document.getElementById('copy-direct-link-btn').addEventListener('click', copyMerchantLink);
+    document.getElementById('copy-admin-link-btn').addEventListener('click', copyAdminLink);
+
+    document.getElementById('store-search').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderStore();
+    });
+
+    document.getElementById('store-categories').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-btn');
+      if (!btn) return;
+      state.selectedCategory = btn.dataset.cat;
+      renderStore();
+    });
+
+    document.getElementById('store-products-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('.add-to-cart-btn');
+      if (!btn) return;
+      const pid = btn.dataset.addCart;
+      const existing = state.cart.find(c => c.productId === pid);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ productId: pid, qty: 1 });
+      saveState();
+      render();
+      showToast('تمت إضافة المنتج للسلة');
+    });
+
+    document.getElementById('open-cart-btn').addEventListener('click', () => {
+      renderCartModal();
+      document.getElementById('cart-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('close-cart-btn').addEventListener('click', () => {
+      document.getElementById('cart-modal').classList.add('hidden');
+    });
+
+    document.getElementById('cart-items-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('.remove-cart-btn');
+      if (!btn) return;
+      state.cart = state.cart.filter(c => c.productId !== btn.dataset.removeCart);
+      saveState();
+      renderCartModal();
+      render();
+    });
+
+    document.getElementById('checkout-btn').addEventListener('click', () => {
+      if (state.cart.length === 0) return;
+      state.cart.forEach(item => {
+        const p = state.products.find(x => x.id === item.productId);
+        if (!p) return;
+        for (let i = 0; i < item.qty; i++) {
+          if (p.stock > 0) p.stock -= 1;
+          const comm = Math.round(p.price * (state.commissionRate / 100));
+          state.orders.push({
+            id: 'o_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            productId: p.id,
+            merchantId: p.merchantId,
+            productName: p.name,
+            price: p.price,
+            commissionRate: state.commissionRate,
+            commissionAmount: comm,
+            merchantNet: p.price - comm,
+            date: 'الآن'
+          });
+        }
+      });
+      state.cart = [];
+      saveState();
+      document.getElementById('cart-modal').classList.add('hidden');
+      render();
+      showToast('تم تنفيذ الطلب واحتساب عمولتك!');
+    });
+
+    document.getElementById('merchant-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('login-merchant-name').value.trim();
+      const phone = document.getElementById('login-merchant-phone').value.trim();
+      if (!name || !phone) return;
+      let m = state.merchants.find(x => x.phone === phone);
+      if (!m) {
+        m = { id: 'm_' + Date.now(), name, phone };
+        state.merchants.push(m);
+      }
+      state.activeMerchantId = m.id;
+      saveState();
+      render();
+      showToast('تم تسجيل دخول التاجر بنجاح');
+    });
+
+    document.getElementById('quick-merchant-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('.quick-merchant-btn');
+      if (!btn) return;
+      state.activeMerchantId = btn.dataset.quickMerchant;
+      saveState();
+      render();
+    });
+
+    document.getElementById('merchant-logout-btn').addEventListener('click', () => {
+      state.activeMerchantId = null;
+      saveState();
+      render();
+    });
+
+    document.getElementById('prod-price').addEventListener('input', updateCommissionPreview);
+
+    document.getElementById('add-product-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('prod-name').value.trim();
+      const category = document.getElementById('prod-cat').value;
+      const price = Number(document.getElementById('prod-price').value);
+      const stock = Number(document.getElementById('prod-stock').value);
+      const emoji = document.getElementById('prod-emoji').value;
+      if (!name || !price || !state.activeMerchantId) return;
+
+      state.products.unshift({
+        id: 'p_' + Date.now(),
+        merchantId: state.activeMerchantId,
+        name,
+        category,
+        price,
+        stock,
+        emoji,
+        status: 'pending'
+      });
+      e.target.reset();
+      document.getElementById('prod-stock').value = 10;
+      saveState();
+      render();
+      showToast('تم إرسال المنتج لموافقة الأدمن');
+    });
+
+    document.getElementById('merchant-products-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('.del-prod-btn');
+      if (!btn) return;
+      state.products = state.products.filter(p => p.id !== btn.dataset.delProd);
+      saveState();
+      render();
+      showToast('تم حذف المنتج');
+    });
+
+    document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pass = document.getElementById('admin-login-password').value;
+      if (pass === state.adminPassword) {
+        state.isAdminLoggedIn = true;
+        document.getElementById('admin-login-password').value = '';
+        saveState();
+        render();
+        showToast('مرحباً بك في لوحة تحكم المالك VIP');
+      } else {
+        showToast('كلمة السر غير صحيحة');
+      }
+    });
+
+    document.getElementById('admin-logout-btn').addEventListener('click', () => {
+      state.isAdminLoggedIn = false;
+      saveState();
+      render();
+      showToast('تم قفل لوحة الأدمن');
+    });
+
+    document.getElementById('commission-slider').addEventListener('input', (e) => {
+      state.commissionRate = Number(e.target.value);
+      saveState();
+      render();
+    });
+
+    document.getElementById('admin-approvals-list').addEventListener('click', (e) => {
+      const appBtn = e.target.closest('.approve-btn');
+      const rejBtn = e.target.closest('.reject-btn');
+      if (appBtn) {
+        const p = state.products.find(x => x.id === appBtn.dataset.approve);
+        if (p) p.status = 'approved';
+        saveState();
+        render();
+        showToast('تمت الموافقة ونشر المنتج بالمتجر');
+      } else if (rejBtn) {
+        const p = state.products.find(x => x.id === rejBtn.dataset.reject);
+        if (p) p.status = 'rejected';
+        saveState();
+        render();
+        showToast('تم رفض المنتج');
+      }
+    });
+
+    document.getElementById('app-settings-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.appName = document.getElementById('setting-app-name').value.trim() || state.appName;
+      state.badgeText = document.getElementById('setting-badge-text').value.trim() || state.badgeText;
+      state.currency = document.getElementById('setting-currency').value.trim() || state.currency;
+      state.adminPassword = document.getElementById('setting-admin-pass').value.trim() || state.adminPassword;
+      const rawCats = document.getElementById('setting-categories').value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+      if (rawCats.length > 0) state.categories = rawCats;
+      saveState();
+      render();
+      showToast('تم تحديث هوية التطبيق والإعدادات بنجاح!');
+    });
+
+    document.getElementById('reset-demo-btn').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      state.isAdminLoggedIn = true;
+      saveState();
+      render();
+      showToast('تمت إعادة ضبط البيانات التجريبية');
+    });
+
+    function checkHashRoute() {
+      if (window.location.hash === '#/merchant-login') {
+        state.activeTab = 'merchant';
+      } else if (window.location.hash === '#/admin-login') {
+        state.activeTab = 'admin';
+      }
+    }
+    window.addEventListener('hashchange', () => {
+      checkHashRoute();
+      render();
+    });
+
+    checkHashRoute();
+    render();
+  </script>
+</body>
+</html>
